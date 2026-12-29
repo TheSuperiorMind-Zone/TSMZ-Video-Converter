@@ -1,0 +1,9 @@
+# © Copyright by The Superior Mind-Zone
+__pycache__/
+*.py[cod]
+*.log
+work/*
+!work/.gitkeep
+output/*
+!output/.gitkeep
+tools/realesrgan/

@@ -1,0 +1,85 @@
+name: Video Converter PC tests
+
+on:
+  push:
+    branches:
+      - pc-release
+    paths:
+      - '**'
+      - '.github/workflows/video-converter-pc-tests.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -encoders > /tmp/ffmpeg-encoders.txt 2>&1
+          grep -q 'libx265' /tmp/ffmpeg-encoders.txt
+      - name: Run unit and short-media integration tests
+        run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check inline HTML JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one inline script, found {len(scripts)}")
+          Path("/tmp/video-converter-ui.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/video-converter-ui.js
+
+  windows-installer-and-unit-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg test dependency
+        shell: powershell
+        run: |
+          choco install ffmpeg -y --no-progress
+          $encoderList = Join-Path $env:TEMP "tsmz-ffmpeg-encoders.txt"
+          & ffmpeg -hide_banner -encoders 2>&1 | Out-File -FilePath $encoderList -Encoding utf8
+          if (-not (Select-String -Path $encoderList -Pattern 'libx265')) {
+            throw "The Windows FFmpeg package does not expose libx265."
+          }
+          ffprobe -hide_banner -version
+      - name: Parse PowerShell installer without downloading or installing
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "install-ai-upscaler.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_.Message }
+            exit 1
+          }
+          Write-Host "PowerShell installer syntax OK; download step was not executed."
+      - name: Run Python unit and FFmpeg integration tests
+        run: python -m unittest discover -s tests -v

@@ -1,0 +1,100 @@
+name: Package TSMZ Video Converter PC v0.4.5
+
+on:
+  push:
+    branches:
+      - pc-release
+    paths:
+      - '**'
+      - '.github/workflows/package-video-converter-pc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-full-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Build and validate complete application ZIP
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          source = Path("Video-Converter-PC")
+          output = Path("downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip")
+          excluded_dirs = {
+              ".git", ".github", "downloads", "__pycache__", ".pytest_cache", ".mypy_cache",
+              ".venv", "venv", "node_modules", "tools", "work", "output", "logs"
+          }
+          required = {
+              "start-windows.bat", "server.py", "index.html", "install-all.bat",
+              "install-prerequisites.ps1", "install-ai-upscaler.ps1",
+              "run-tests-windows.bat", "README.md", "README-FIRST.txt",
+              "THIRD_PARTY_NOTICES.md"
+          }
+
+          if not source.is_dir():
+              raise SystemExit("Repository root is missing.")
+
+          files = []
+          for path in sorted(source.rglob("*")):
+              rel = path.relative_to(source)
+              if any(part in excluded_dirs for part in rel.parts):
+                  continue
+              if path.is_file() and path.suffix.lower() not in {".pyc", ".pyo"}:
+                  files.append((path, rel.as_posix()))
+
+          present = {rel for _, rel in files}
+          missing = sorted(required - present)
+          if missing:
+              raise SystemExit("Required package files missing: " + ", ".join(missing))
+
+          output.parent.mkdir(parents=True, exist_ok=True)
+          prefix = "TSMZ-Video-Converter-PC/"
+          with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+              for path, rel in files:
+                  archive.write(path, prefix + rel)
+
+          with ZipFile(output, "r") as archive:
+              bad_member = archive.testzip()
+              names = set(archive.namelist())
+              if bad_member:
+                  raise SystemExit(f"ZIP CRC validation failed at {bad_member}")
+              for rel in required:
+                  if prefix + rel not in names:
+                      raise SystemExit(f"ZIP is missing {rel}")
+
+          print(f"Full package: {output}")
+          print(f"Files packaged: {len(files)}")
+          print(f"ZIP bytes: {output.stat().st_size}")
+          PY
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TSMZ-Video-Converter-PC-v0.4.5-Full
+          path: downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish ZIP to the development branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip
+          if git diff --cached --quiet; then
+            echo "Package ZIP is already current."
+          else
+            git commit -m "Package TSMZ Video Converter PC v0.4.5 v0.4.5 full ZIP"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
