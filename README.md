@@ -1,77 +1,195 @@
-# TSMZ Video Converter PC — 0.4.5
+# TSMZ Video Converter PC
+
+**A local-first Windows video workshop for H.265/HEVC conversion and AI upscaling.**
 
 © Copyright by The Superior Mind-Zone.
 
-Copyright applies to the original TSMZ application code, interface, and documentation. Third-party components remain the property of their respective owners.
+[Download v0.4.5 (Full Package)](downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip) · [Report a problem](https://github.com/TheSuperiorMind-Zone/TSMZ-Video-Converter/issues) · [View releases](https://github.com/TheSuperiorMind-Zone/TSMZ-Video-Converter/releases)
 
-Ứng dụng HTML chạy cục bộ trên PC, gồm hai luồng xử lý hoàn chỉnh trong cùng giao diện: nén H.265/HEVC và AI Upscale trước khi mã hóa H.265. Không tải video lên cloud.
+---
 
-Bản đóng gói đầy đủ 0.4.5 bao gồm toàn bộ mã nguồn ứng dụng, bộ cài, engine launcher, tài liệu và kiểm tra. ZIP không chỉ là hotfix. Giải nén nguyên thư mục `TSMZ-Video-Converter-PC`, chạy `install-all.bat` lần đầu; các lần sau chạy `start-windows.bat`. File khởi động có thể dò thư mục ứng dụng bên dưới thư mục chứa nó, miễn là tìm thấy `server.py` và `index.html` cùng một thư mục.
+## Overview
 
-## Tải bản PC v0.4.5
+TSMZ Video Converter is an HTML-first PC application. It opens in your browser and uses a small local Python service to run FFmpeg and, when selected, Real-ESRGAN NCNN/Vulkan.
 
-[TSMZ-Video-Converter-PC-v0.4.5-Full.zip](downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip)
+Your source videos are processed on your own PC. The application does not upload video files to a cloud service. The local interface is bound to `127.0.0.1` and is not intended to be exposed to a network.
 
-Mã nguồn HTML và backend nằm ngay thư mục gốc của repository này.
+There are two processing modes in one interface:
 
-## Chức năng
+- **H.265 / HEVC Converter** — encode video to MKV using FFmpeg and libx265.
+- **AI Upscale + H.265** — extract frames, upscale them with a Real-ESRGAN model, then encode the result to MKV/HEVC.
 
-### 1. H.265 / HEVC Converter
-- Chuyển mã các định dạng video đầu vào được hỗ trợ sang MKV/H.265 bằng FFmpeg + libx265.
-- Giữ nguyên kích thước và tốc độ khung hình nguồn; không tự ý đổi FPS.
-- Cho phép chọn preset, CRF và Lossless.
-- Sao chép âm thanh, phụ đề và attachment tương thích; hỗ trợ giữ font đính kèm của phụ đề ASS/SSA trong MKV. Giữ metadata và chapter khi container cho phép.
-- Giữ mọi video track chính, thay vì chỉ lấy track đầu tiên.
-- Hậu kiểm số lượng video/audio/subtitle/attachment, codec HEVC và độ phân giải trước khi đánh dấu hoàn tất.
+## Download
 
-### 2. AI Upscale + H.265
-- Tách frame, xử lý bằng Real-ESRGAN NCNN/Vulkan trên PC, sau đó ghép lại thành MKV/H.265.
-- Chọn scale đầu ra 2x / 3x / 4x, model, GPU tile, preset, CRF hoặc Lossless. Ba model x4 được inference ở native 4x rồi dùng Lanczos để resize khi chọn đầu ra 2x/3x. AnimeVideo-v3 dùng đúng model native `x2`, `x3` hoặc `x4` theo scale đã chọn.
-- Có tiến độ theo từng giai đoạn, tiến độ inference theo số frame, thời gian chạy và khả năng hủy tác vụ.
-- Giữ audio, subtitle, attachment, metadata và chapter tương thích; từ chối file có nhiều video track chính thay vì âm thầm bỏ góc máy.
-- Hậu kiểm HEVC, kích thước, thông tin màu và số lượng luồng phụ trước khi xuất file cuối.
-- Tự áp dụng góc xoay hiển thị khi giải mã frame và xóa metadata xoay cũ trước khi ghép lại để tránh phát xoay hai lần.
+**Current PC package: v0.4.5**
 
-## Cài đặt trên Windows
+[Download TSMZ-Video-Converter-PC-v0.4.5-Full.zip](downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip)
 
-Chạy `install-all.bat`. WinGet và Microsoft Store không còn là điều kiện bắt buộc. Khi máy thiếu thành phần, bộ cài tải trực tiếp từ nguồn chính thức:
+The full ZIP contains the HTML interface, local server, processing scripts, Windows installers, documentation and tests. FFmpeg and Real-ESRGAN binaries/model weights are downloaded by the installers; they are not bundled in the source package.
 
-1. Python 3.13.17 Windows installer từ Python.org; cài theo user hiện tại, không cần quyền Administrator.
-2. FFmpeg essentials ZIP từ Gyan.dev; gói có FFmpeg, FFprobe và libx265. Cài portable trong `tools/ffmpeg`, không cần cài vào Windows PATH toàn hệ thống.
-3. Real-ESRGAN NCNN/Vulkan portable cùng sáu model (12 file `.param`/`.bin`), gồm AnimeVideo-v3 x2/x3/x4.
-4. Chạy bộ test PC; chỉ khi test pass mới tự khởi động ứng dụng.
+## System requirements
 
-Các thành phần đã có và vượt qua kiểm tra sẽ được bỏ qua. Python và FFmpeg được thêm vào PATH của tiến trình installer/runner; không dùng `setx` để ghi đè PATH hệ thống. Các file tải xuống có timeout và retry. Bộ cài AI hiển thị tiến độ tải bằng curl, thời hạn tải 30 phút, xác minh từng model và giữ bản cài trước nếu thay thế thất bại.
+- Windows 10 or Windows 11, 64-bit.
+- A writable folder with sufficient free disk space.
+- Internet access for the first-time installation of missing components.
+- Python 3.10 or newer. The installer installs Python 3.13.17 for the current Windows user when a compatible version is not available.
+- FFmpeg, FFprobe and the `libx265` encoder. The installer downloads a portable Windows build from [Gyan.dev](https://www.gyan.dev/ffmpeg/builds/) when needed.
+- For AI Upscale: a Vulkan-capable GPU and compatible graphics drivers. Real-ESRGAN installation can complete without proving that Vulkan inference will work on a particular PC.
 
-Nếu chỉ cài riêng engine AI, chạy `install-ai-upscaler.bat`. Để mở ứng dụng sau cài đặt, dùng `start-windows.bat`. Giao diện mở tại `http://127.0.0.1:8765`.
+AI Upscale uses additional disk space for extracted PNG frames. High-resolution or long videos can require substantial temporary storage.
 
-## Model và giới hạn xử lý AI
+## Install and start
 
-- **Real-ESRGAN x4plus:** model tổng quát, lựa chọn khởi đầu cho phim live-action.
-- **Real-ESRNet x4plus:** model tổng quát ít thiên về tăng cường chi tiết hơn.
-- **Real-ESRGAN x4plus-anime** và **AnimeVideo-v3:** lựa chọn cho nội dung anime.
-- **GPU Tile:** Auto mặc định; nếu thiếu VRAM có thể thử 128, 64 hoặc 32.
-- Hệ thống hiện nhận nguồn SDR 8-bit. Từ chối HDR PQ/HLG, pixel format 9-bit trở lên, video có alpha, VFR có dấu hiệu rõ và file có nhiều video track chính. Không tự hạ bit-depth, tone-map hoặc đổi timestamp khi chưa có pipeline bảo toàn tương ứng.
-- Giữ thông tin color range/space/primaries/transfer đã biết và kiểm tra lại sau mã hóa. Giữ chroma 4:2:2/4:4:4 khi nguồn được nhận diện.
-- Real-ESRGAN là mô hình xử lý từng frame, không dùng ngữ cảnh thời gian của video. Có thể xuất hiện flicker, chi tiết thay đổi giữa frame hoặc đường nối ở biên tile. AI tạo chi tiết có vẻ hợp lý, không khôi phục chắc chắn chi tiết gốc chưa từng được ghi lại.
-- Frame PNG trung gian cần dung lượng ổ đĩa tạm lớn, đặc biệt với video độ phân giải cao hoặc dài.
-- Artwork dạng attached-picture/cover được nhúng như video stream không được giữ trong luồng MKV hiện tại. Attachment riêng như font vẫn được giữ khi tương thích.
+1. Download the full ZIP from the link above.
+2. Extract the complete ZIP to a normal writable folder. Do not run it from inside the ZIP archive.
+3. Open the extracted application folder.
+4. Run **`install-all.bat`**. It checks Python, FFmpeg/FFprobe with libx265, runs the test suite, and installs missing prerequisites. If the installer completes successfully, it starts the local application.
+5. Keep the console window open while the application is running. Open the browser address shown by the launcher (default: [http://127.0.0.1:8765](http://127.0.0.1:8765)).
 
-## Thư mục
+For later sessions, run **`start-windows.bat`** from the application folder.
 
-- `install-all.bat` — kiểm tra, cài các thành phần còn thiếu, chạy test và mở ứng dụng.
-- `index.html` — giao diện HTML.
-- `server.py` — API cục bộ, upload, quản lý tác vụ, tiến độ và hủy.
-- `upscale_video.py` — pipeline Real-ESRGAN + H.265.
-- `install-ai-upscaler.ps1` / `.bat` — bộ cài engine AI.
-- `work/` — file upload và dữ liệu tạm.
-- `output/` — video MKV hoàn tất.
-- `logs/` — log chẩn đoán được giữ lại khi tác vụ thất bại; mở trực tiếp bằng nút trong giao diện.
+### Install AI Upscale separately
 
-## Kiểm tra và trạng thái
+The all-in-one installer prepares the video conversion prerequisites. To install or refresh the optional Real-ESRGAN engine and its six model pairs, run **`install-ai-upscaler.bat`**. Restart the application after installation.
 
-Bộ tính năng xử lý H.265 và AI Upscale đã được tích hợp trong bản PC 0.4.0. Bộ kiểm tra gồm 30 kiểm tra backend, 5 kiểm tra giao diện và 6 kiểm tra hợp đồng của bộ cài all-in-one (41 kiểm tra). Bài tích hợp FFmpeg tạo MKV có video, audio, SRT và attachment rồi gọi chính worker chuyển mã và hậu kiểm đầu ra.
+The AI installer downloads the Windows NCNN/Vulkan package and model files from the [upstream Real-ESRGAN project](https://github.com/xinntao/Real-ESRGAN). The executable and models are installed locally under the application's `tools/` directory.
 
-Chạy `run-tests-windows.bat` hoặc tại thư mục này chạy `python -m unittest discover -s tests -v`. Workflow GitHub Actions chạy test trên Ubuntu và Windows; job Windows cài FFmpeg để thực thi bài tích hợp H.265 thay vì bỏ qua.
+## How to use
 
-Các điểm cần xác nhận bằng máy PC đích vẫn gồm: cài đặt Windows thực tế, Vulkan khởi tạo trên GPU, inference các model, độ ổn định với video dài, kiểm tra phát lại và hiệu năng. Đây là các phép xác minh phụ thuộc driver/phần cứng và file nguồn; không thể kết luận chỉ từ kiểm tra mã nguồn hoặc CI không có GPU.
+1. Choose **H.265 / HEVC** for compression, or **AI Upscale + H.265** to increase image dimensions before encoding.
+2. Select a source video.
+3. Choose the available quality, encoding preset and output scale/model settings.
+4. Start the task and follow the stage progress in the interface. Tasks can be cancelled.
+5. When processing completes, download the resulting MKV file or open the output folder.
+
+### H.265 / HEVC mode
+
+- Encodes to MKV using FFmpeg and `libx265`.
+- Offers encoding presets, CRF quality control and Lossless mode.
+- Keeps the source frame size and frame rate instead of silently changing them.
+- Copies compatible audio, subtitle and attachment streams, and retains metadata/chapter information where the container and streams allow it.
+- Verifies the output codec, dimensions and stream counts before marking a job complete.
+
+**CRF is not a target bitrate.** A lower CRF value generally preserves more image quality and produces a larger file. CRF encoding is lossy. Lossless mode preserves the decoded image samples but may produce a file that is much larger and may not reduce storage use.
+
+### AI Upscale mode
+
+Processing pipeline:
+
+`Source video → FFmpeg frame extraction → Real-ESRGAN NCNN/Vulkan → H.265/MKV encoding`
+
+Available model families:
+
+- **Real-ESRGAN x4plus** — general-purpose model; a starting point for live-action footage.
+- **Real-ESRNet x4plus** — an alternative general-purpose model.
+- **Real-ESRGAN x4plus-anime** — intended for anime-style images.
+- **AnimeVideo-v3 x2/x3/x4** — video-oriented anime model variants.
+
+Output scale is selectable at 2×, 3× or 4×. The x4 image models run at their native scale and use Lanczos resizing for 2×/3× output; AnimeVideo-v3 selects the matching native scale model. GPU Tile defaults to Auto; smaller tile values may help on GPUs with limited memory. CRF/preset/Lossless settings apply to the final H.265 encode stage.
+
+## Supported inputs and known limitations
+
+The current AI frame-processing pipeline accepts **SDR 8-bit video**. It rejects inputs that it cannot safely preserve, including:
+
+- HDR PQ/HLG transfer functions.
+- High-bit-depth video and video with an alpha channel.
+- Inputs with clear signs of variable frame rate (VFR).
+- AI jobs containing more than one primary video track.
+
+These restrictions avoid silently discarding bit depth or transparency, applying an unrequested HDR-to-SDR conversion, changing timing, or dropping alternate camera angles. H.265-only mode can preserve multiple primary video tracks when the source and output streams are compatible.
+
+Additional limitations:
+
+- Real-ESRGAN processes frames independently; it does not use temporal context from adjacent video frames. Temporal shimmer/flicker, changing generated details or tile-edge artifacts may occur.
+- AI can synthesize plausible detail, but it cannot guarantee recovery of authentic detail that was never captured in the source.
+- The current AI output does not retain attached-picture/cover-art streams. Compatible audio, subtitle and separate attachment streams are checked after encoding.
+- Temporary PNG frames can consume significant disk space.
+- Installing the Real-ESRGAN files does not guarantee that the GPU driver or Vulkan runtime on a specific PC can run inference.
+
+Review a short sample before processing a long video, especially when preserving a particular film grain, face detail or animation linework is important.
+
+## Files and folders
+
+The application creates its working folders beside the scripts:
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Browser interface |
+| `server.py` | Local API, uploads, job progress and cancellation |
+| `upscale_video.py` | AI frame-upscale and H.265 pipeline |
+| `install-all.bat` | First-time prerequisite setup and launch |
+| `install-ai-upscaler.bat` | Optional AI engine/model installer |
+| `start-windows.bat` | Start the local server and browser interface |
+| `run-tests-windows.bat` | Run the test suite on Windows |
+| `tools/` | Locally installed FFmpeg and Real-ESRGAN tools |
+| `work/` | Temporary uploaded source files and extracted frames |
+| `output/` | Completed MKV files |
+| `logs/` | Diagnostic logs for failed tasks |
+
+Keep the extracted folder structure intact. Do not copy only the batch files to another location.
+
+## Validation status
+
+The v0.4.5 repository workflow has passed:
+
+- Ubuntu unit and FFmpeg integration tests.
+- Windows installer-script syntax checks.
+- Windows unit and FFmpeg integration tests.
+- Inline JavaScript syntax validation.
+- Full-package ZIP generation and archive validation.
+
+CI does not run AI inference on a representative consumer GPU. Actual Vulkan initialization, model inference, performance, long-video reliability and playback should still be validated on the target PC. A successful CI run is not a certification for every GPU/driver combination.
+
+Run tests manually from the application folder:
+
+```bat
+run-tests-windows.bat
+```
+
+Or:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+## Third-party software and copyright
+
+© Copyright by The Superior Mind-Zone applies to the original TSMZ application code, interface, project-specific scripts and documentation. It does not claim ownership of third-party software, model weights, trademarks or assets.
+
+The installers retrieve third-party components from their respective upstream project or distributor:
+
+- [Python](https://www.python.org/downloads/windows/) — Python Software Foundation terms.
+- [FFmpeg / FFprobe Windows build](https://www.gyan.dev/ffmpeg/builds/) — FFmpeg and distributor terms for the selected build.
+- [libx265](https://www.videolan.org/developers/x265.html) — x265 project terms.
+- [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) and its NCNN/Vulkan release — upstream project and model terms.
+
+Third-party components are not relicensed by The Superior Mind-Zone. Review their applicable terms before installing, modifying or redistributing them. The TSMZ copyright notice is not a permissive open-source license and does not grant blanket permission to reuse or redistribute original TSMZ material.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the component notice.
+
+## Tiếng Việt
+
+**TSMZ Video Converter PC** là công cụ HTML-first chạy trên Windows, xử lý video trực tiếp trên máy tính thông qua Python, FFmpeg/libx265 và tùy chọn Real-ESRGAN NCNN/Vulkan. Video nguồn không được tải lên cloud bởi ứng dụng.
+
+### Tải và cài đặt
+
+1. Tải [gói đầy đủ v0.4.5](downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip).
+2. Giải nén toàn bộ ZIP vào thư mục có quyền ghi.
+3. Chạy `install-all.bat` lần đầu. Bộ cài tự kiểm tra/cài Python và FFmpeg có libx265, sau đó chạy test.
+4. Giữ cửa sổ console mở và truy cập [http://127.0.0.1:8765](http://127.0.0.1:8765).
+5. Các lần sau chạy `start-windows.bat`. Muốn dùng AI Upscale, chạy thêm `install-ai-upscaler.bat` nếu engine chưa được cài.
+
+### Hai chế độ xử lý
+
+- **H.265/HEVC:** chuyển mã sang MKV, tùy chỉnh preset, CRF hoặc Lossless; giữ các luồng phụ tương thích và hậu kiểm đầu ra.
+- **AI Upscale + H.265:** Real-ESRGAN xử lý từng frame, hỗ trợ scale 2×/3×/4× rồi mã hóa H.265.
+
+AI hiện chỉ nhận video SDR 8-bit và từ chối HDR PQ/HLG, nguồn bit-depth cao, alpha, VFR có dấu hiệu rõ hoặc nhiều video track chính trong chế độ AI. Do xử lý từng frame độc lập, có thể xảy ra flicker hoặc chi tiết thay đổi giữa các frame. AI không thể cam kết khôi phục chính xác chi tiết gốc đã mất.
+
+### Kiểm thử và giới hạn
+
+CI trên Ubuntu và Windows đã chạy thành công cho unit/integration tests, kiểm tra JavaScript và đóng gói ZIP. CI không thay thế việc kiểm tra Vulkan/GPU inference trên máy thật. Cần kiểm tra driver, model, video dài và phát lại trước khi dùng cho tác vụ quan trọng.
+
+### Bản quyền
+
+© Copyright by The Superior Mind-Zone áp dụng cho mã nguồn, giao diện, script và tài liệu gốc của TSMZ. FFmpeg, libx265, Real-ESRGAN, Python và các thành phần bên thứ ba vẫn thuộc quyền và điều khoản riêng của chủ sở hữu tương ứng. Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
