@@ -16,7 +16,7 @@ jobs:
   build-full-package:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch
+      - name: Checkout PC release branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
@@ -29,7 +29,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZIP_DEFLATED, ZipFile
 
-          source = Path("Video-Converter-PC")
+          source = Path(".")
           output = Path("downloads/TSMZ-Video-Converter-PC-v0.4.5-Full.zip")
           excluded_dirs = {
               ".git", ".github", "downloads", "__pycache__", ".pytest_cache", ".mypy_cache",
@@ -95,6 +95,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Package ZIP is already current."
           else
-            git commit -m "Package TSMZ Video Converter PC v0.4.5 v0.4.5 full ZIP"
+            git commit -m "Package TSMZ Video Converter PC v0.4.5 full ZIP"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
