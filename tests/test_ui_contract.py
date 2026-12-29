@@ -7,12 +7,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+SERVER = (ROOT / "server.py").read_text(encoding="utf-8")
 
 
 class FrontendContractTests(unittest.TestCase):
     def test_copyright_notice_is_present_in_interface(self):
         self.assertIn('meta name="copyright" content="© Copyright by The Superior Mind-Zone"', HTML)
         self.assertIn("© Copyright by The Superior Mind-Zone", HTML)
+
+    def test_server_reports_public_package_version(self):
+        self.assertIn('server_version = "TSMZ-VideoConverter/0.4.5"', SERVER)
+        self.assertIn('"app_version": "0.4.5"', SERVER)
 
     def test_compact_html_first_pc_workspace_is_present(self):
         self.assertIn("Compact HTML-first PC workspace", HTML)

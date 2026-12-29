@@ -428,7 +428,7 @@ def convert_worker(job_id: str, input_path: Path, output_path: Path, settings: d
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "TSMZ-VideoConverter/0.4"
+    server_version = "TSMZ-VideoConverter/0.4.5"
 
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
@@ -448,7 +448,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             status = ffmpeg_status()
             status.update(ai_upscale_status())
-            status.update({"output_dir": str(OUTPUT_DIR), "app_version": "0.4.0"})
+            status.update({"output_dir": str(OUTPUT_DIR), "app_version": "0.4.5"})
             return self.send_json(200, status)
         if path.startswith("/api/jobs/"):
             job_id = path.rsplit("/", 1)[-1]
