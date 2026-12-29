@@ -1,0 +1,452 @@
+<!doctype html>
+<!-- © Copyright by The Superior Mind-Zone. Original TSMZ interface and application integration. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="author" content="The Superior Mind-Zone">
+  <meta name="copyright" content="© Copyright by The Superior Mind-Zone">
+  <title>TSMZ Video Converter — H.265 + AI Upscale · The Superior Mind-Zone</title>
+  <style>
+    /* © Copyright by The Superior Mind-Zone — original TSMZ interface styles. */
+    :root{color-scheme:dark;--bg:#0b1018;--panel:#111a26;--panel2:#0e1621;--line:#263548;--text:#eaf1f9;--muted:#97a9bd;--accent:#72b9ff;--accent2:#318be0;--good:#62d6a3;--warn:#ffc66e;--bad:#ff8585;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(1000px 560px at 80% -10%,#17324b 0%,transparent 58%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+    button,input,select{font:inherit}
+    .shell{width:min(1100px,calc(100% - 36px));margin:0 auto;padding:28px 0 54px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:28px}
+    .brand{display:flex;gap:13px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#163d5e,#112337);border:1px solid #2b5679;color:#a9d8ff;font-weight:800;letter-spacing:-1px}
+    .brand-name{font-size:15px;font-weight:750;letter-spacing:.08em}.brand-sub{font-size:12px;color:var(--muted)}
+    .stage{font-size:12px;color:#b6d9f8;border:1px solid #2c4b67;background:#102338;padding:7px 11px;border-radius:999px;white-space:nowrap}
+    .hero{margin:6px 0 24px}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;letter-spacing:.16em;text-transform:uppercase}.hero h1{margin:8px 0 6px;font-size:clamp(28px,5vw,42px);line-height:1.14;letter-spacing:-.035em}.hero p{margin:0;color:var(--muted);max-width:720px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:18px;align-items:start}
+    .panel{background:linear-gradient(180deg,rgba(20,31,45,.98),rgba(15,23,34,.98));border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.18)}
+    .panel h2{margin:0 0 5px;font-size:17px}.hint{margin:0 0 17px;color:var(--muted);font-size:13px}
+    .drop{border:1px dashed #48627e;border-radius:16px;background:rgba(7,16,27,.45);padding:28px 20px;text-align:center;transition:.18s;cursor:pointer;outline:none}.drop:hover,.drop.drag{border-color:var(--accent);background:rgba(39,104,155,.14)}.drop-icon{width:48px;height:48px;border-radius:15px;background:#142a40;color:#9fd3ff;display:grid;place-items:center;margin:0 auto 11px;font-size:22px}.drop strong{display:block;font-size:15px}.drop span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.file-name{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0c1520;color:#cfe5fa;font-size:13px;overflow-wrap:anywhere;display:none}
+    .file-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.meta{padding:10px 12px;border-radius:12px;background:#0c1520;border:1px solid #1f3042}.meta small{display:block;color:var(--muted);font-size:11px}.meta b{display:block;margin-top:2px;font-size:13px;font-weight:650}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.field label{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:650;margin-bottom:7px}.field .sub{color:var(--muted);font-size:11px;font-weight:400}.field select,.field input[type=number]{width:100%;height:42px;border-radius:11px;padding:0 12px;color:var(--text);background:#0b1420;border:1px solid #2b3d50;outline:none}.field select:focus,.field input:focus{border-color:var(--accent)}
+    .quality{grid-column:1/-1;padding:13px 14px;background:#0c1520;border:1px solid #213246;border-radius:13px}.quality-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.quality-top label{margin:0}.crf{font-variant-numeric:tabular-nums;color:#a9d8ff;font-weight:750}.quality input{width:100%;margin:15px 0 4px;accent-color:#69b6fa}.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+    .checkrow{display:flex;align-items:flex-start;gap:10px;margin-top:13px;color:#c8d5e3;font-size:13px}.checkrow input{margin-top:3px;accent-color:var(--accent2)}.checkrow small{display:block;color:var(--muted);font-size:11px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:19px}.btn{border:1px solid transparent;border-radius:12px;min-height:44px;padding:0 17px;font-weight:700;cursor:pointer;transition:.15s}.btn:disabled{opacity:.42;cursor:not-allowed}.primary{color:#071421;background:linear-gradient(180deg,#9ad2ff,#62b0f2);box-shadow:0 8px 22px rgba(57,148,220,.18)}.primary:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}.secondary{color:#d4e1ef;background:#162436;border-color:#31465c}.danger{color:#ffd6d6;background:#321c25;border-color:#69404a}
+    .statusbox{display:flex;align-items:center;gap:9px;margin-top:17px;padding:11px 12px;border-radius:12px;background:#0d1824;border:1px solid #23364a;font-size:12px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#74869a;flex:none}.dot.good{background:var(--good);box-shadow:0 0 0 4px rgba(98,214,163,.1)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+    .side{display:grid;gap:18px}.summary{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{font-size:11px;padding:5px 9px;border-radius:999px;border:1px solid #34516a;color:#b7dcfa;background:#11283c;white-space:nowrap}.steps{display:grid;gap:14px;margin-top:17px}.step{display:grid;grid-template-columns:30px 1fr;gap:11px}.step-num{width:28px;height:28px;border:1px solid #35536e;border-radius:9px;display:grid;place-items:center;color:#9ed2ff;font-size:12px;font-weight:700;background:#11263a}.step b{font-size:13px;display:block}.step span{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+    .quality-note{padding:14px;border:1px solid #4c422d;background:#211d16;border-radius:13px;color:#e6d7ba;font-size:12px}.quality-note strong{color:#ffcf83;display:block;margin-bottom:4px}.progress-panel{margin-top:18px;display:none}.progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}.progress-value{font-variant-numeric:tabular-nums;color:#a9d8ff;font-weight:750}.bar{height:9px;border-radius:100px;background:#09121c;overflow:hidden;border:1px solid #25374a;margin:11px 0}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#398ed4,#8bcfff);border-radius:100px;transition:width .3s}.progress-foot{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.result{display:none;margin-top:14px;padding:14px;border-radius:13px;background:#10261f;border:1px solid #2b614c}.result strong{display:block;color:#a2f0c8}.result p{margin:4px 0 12px;color:#bad5c8;font-size:12px}.result .actions{margin:0}.error{display:none;white-space:pre-wrap;margin-top:13px;padding:12px;border-radius:12px;background:#2a171b;border:1px solid #673942;color:#ffd3d6;font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+    footer{margin-top:22px;text-align:center;color:#6f8296;font-size:11px}a{color:#9bd2ff}
+    @media(max-width:820px){.grid{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.shell{width:min(100% - 22px,1100px);padding-top:18px}.panel{padding:17px}.side{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.quality{grid-column:auto}.file-meta{grid-template-columns:1fr 1fr}.stage{font-size:10px}.hero h1{font-size:30px}}
+
+    /* Compact HTML-first PC workspace */
+    :root{--radius:16px}
+    body{background:radial-gradient(900px 460px at 88% -12%,rgba(38,102,151,.30),transparent 62%),linear-gradient(180deg,#0a111a,#080d14 72%);font-size:14px}
+    .shell{width:min(1240px,calc(100% - 40px));padding:18px 0 28px}
+    header{margin-bottom:15px;gap:12px}
+    .logo{width:40px;height:40px;border-radius:12px}
+    .brand{gap:11px}
+    .brand-name{font-size:13px;letter-spacing:.09em}
+    .brand-sub{font-size:11px}
+    .stage{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;font-size:10px;letter-spacing:.08em}
+    .stage:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(98,214,163,.12)}
+    .hero{margin:0 0 17px}
+    .eyebrow{font-size:10px;letter-spacing:.18em}
+    .hero h1{font-size:clamp(26px,3vw,36px);margin:5px 0 5px;letter-spacing:-.04em}
+    .hero p{font-size:13px;max-width:760px;line-height:1.55}
+    .grid{grid-template-columns:minmax(0,1.5fr) minmax(275px,.72fr);gap:14px}
+    .panel{padding:18px 19px;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.16)}
+    .panel h2{font-size:15px;margin-bottom:4px}
+    .hint{font-size:12px;margin-bottom:13px;line-height:1.5}
+    .drop{padding:19px 16px;border-radius:13px}
+    .drop-icon{width:40px;height:40px;border-radius:12px;font-size:19px;margin-bottom:8px}
+    .drop strong{font-size:14px}
+    .drop span{font-size:11px}
+    .file-name{margin-top:9px;padding:8px 10px;font-size:12px}
+    .file-meta{gap:7px;margin-top:9px}
+    .meta{padding:8px 10px;border-radius:10px}
+    .meta small{font-size:10px}
+    .meta b{font-size:12px}
+    .fields{gap:11px;margin-top:16px}
+    .field label{font-size:12px;margin-bottom:6px}
+    .field .sub{font-size:10px}
+    .field select,.field input[type=number]{height:39px;border-radius:9px;font-size:12px}
+    .quality{padding:11px 12px;border-radius:11px}
+    .quality-top label{font-size:12px}
+    .quality input{margin:11px 0 3px}
+    .scale{font-size:10px}
+    .checkrow{font-size:12px;margin-top:11px;gap:9px}
+    .checkrow small{font-size:10px;line-height:1.45}
+    .actions{gap:8px;margin-top:15px}
+    .btn{min-height:40px;padding:0 14px;border-radius:10px;font-size:12px}
+    .statusbox{margin-top:13px;padding:9px 10px;border-radius:10px;font-size:11px;flex-wrap:wrap}
+    .side{gap:12px}
+    .pill{font-size:10px;padding:4px 8px}
+    .steps{gap:11px;margin-top:13px}
+    .step{grid-template-columns:27px 1fr;gap:9px}
+    .step-num{width:26px;height:26px;border-radius:8px;font-size:11px}
+    .step b{font-size:12px}
+    .step span{font-size:11px;line-height:1.45}
+    .quality-note{padding:12px;border-radius:11px;font-size:11px;line-height:1.5}
+    .progress-panel{margin-top:15px}
+    .progress-head{font-size:12px}
+    .bar{height:8px;margin:9px 0}
+    .progress-foot{font-size:11px}
+    .result{padding:12px;border-radius:11px}
+    .result p{font-size:11px}
+    .error{font-size:11px}
+    footer{margin-top:16px;font-size:10px}
+    button:focus-visible,a:focus-visible,.drop:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8bcfff;outline-offset:2px}
+    @media(max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .side{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:760px){
+      .side{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:560px){
+      .shell{width:calc(100% - 22px);padding-top:14px}
+      header{align-items:flex-start}
+      .stage{font-size:9px;padding:5px 7px}
+      .hero h1{font-size:27px}
+      .panel{padding:15px}
+      .side{grid-template-columns:1fr}
+      .fields{grid-template-columns:1fr}
+      .quality{grid-column:auto}
+      .file-meta{grid-template-columns:1fr 1fr}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="logo">TS</div><div><div class="brand-name">THE SUPERIOR MIND-ZONE</div><div class="brand-sub">Local video tools · PC first</div></div></div>
+      <div class="stage">HTML WORKSPACE · LOCAL PC</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">VIDEO WORKSHOP / PC BUILD 0.4.5</div>
+      <h1>Video Converter + AI Upscale</h1>
+      <p>Nén video bằng H.265 hoặc phóng lớn bằng AI Upscale trước khi mã hóa. Giao diện HTML chạy trên trình duyệt; xử lý video diễn ra cục bộ trên PC.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>01. Video nguồn</h2>
+        <p class="hint">Chọn một video cho mỗi lượt xử lý. Dữ liệu chỉ được chuyển tới bộ xử lý cục bộ trên PC.</p>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="Chọn video">
+          <div class="drop-icon">↥</div><strong>Kéo thả video vào đây</strong><span>hoặc nhấn để chọn file từ máy tính</span>
+          <input id="file" type="file" accept="video/*,.mkv,.ts,.mts,.m2ts,.vob" hidden>
+        </div>
+        <div class="file-name" id="fileName"></div>
+        <div class="file-meta" id="fileMeta" style="display:none">
+          <div class="meta"><small>Dung lượng nguồn</small><b id="fileSize">—</b></div>
+          <div class="meta"><small>Định dạng</small><b id="fileType">—</b></div>
+          <div class="meta"><small>Trạng thái</small><b id="fileState">Đã chọn</b></div>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="preset">Tốc độ mã hóa <span class="sub">Preset</span></label>
+            <select id="preset"><option value="fast">Fast · nhanh hơn</option><option value="medium" selected>Medium · cân bằng</option><option value="slow">Slow · nén hiệu quả hơn</option><option value="slower">Slower · lâu hơn</option></select>
+          </div>
+          <div class="field">
+            <label for="container">Container đầu ra</label>
+            <select id="container" disabled><option>MKV</option></select>
+          </div>
+          <div class="field">
+            <label for="mode">Chế độ xử lý</label>
+            <select id="mode"><option value="hevc">H.265 · nén dung lượng</option><option value="ai-upscale">AI Upscale + H.265</option></select>
+          </div>
+          <div class="field" id="scaleField" style="display:none">
+            <label for="scale">Độ phóng đại đầu ra</label>
+            <select id="scale"><option value="2">2×</option><option value="3">3×</option><option value="4" selected>4×</option></select>
+            <small class="sub">Model x4 dùng Lanczos để ra 2×/3×; AnimeVideo-v3 chọn model native theo scale.</small>
+          </div>
+          <div class="field" id="modelField" style="display:none">
+            <label for="model">AI Model</label>
+            <select id="model">
+              <option value="realesrgan-x4plus" selected>Real-ESRGAN · General</option>
+              <option value="realesrnet-x4plus">Real-ESRNet · General</option>
+              <option value="realesrgan-x4plus-anime">Real-ESRGAN · Anime/Image</option>
+              <option value="realesr-animevideov3">AnimeVideo v3</option>
+            </select>
+          </div>
+          <div class="field" id="tileField" style="display:none">
+            <label for="tile">GPU Tile <span class="sub">Auto khi chưa rõ VRAM</span></label>
+            <select id="tile"><option value="0" selected>Auto</option><option value="256">256</option><option value="128">128</option><option value="64">64</option><option value="32">32</option></select>
+          </div>
+          <div class="quality">
+            <div class="quality-top"><label for="crf">Chất lượng hình ảnh <span class="sub">CRF · số càng thấp càng ít nén</span></label><span class="crf" id="crfValue">18 · cao</span></div>
+            <input id="crf" type="range" min="14" max="24" value="18" step="1">
+            <div class="scale"><span>14 · rất cao</span><span>18 · đề xuất</span><span>24 · nén mạnh</span></div>
+          </div>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="lossless"><span><b>Lossless mode</b><small>Giữ nguyên mẫu hình ảnh sau giải mã; file đầu ra có thể lớn hơn đáng kể.</small></span></label>
+        <div class="actions"><button class="btn primary" id="start" disabled>Bắt đầu chuyển H.265</button><button class="btn secondary" id="openFolder">Mở thư mục đầu ra</button></div>
+        <div class="statusbox"><i class="dot" id="engineDot"></i><span id="engineText">Đang kiểm tra FFmpeg và x265…</span><span id="aiText"></span></div>
+        <p class="hint" id="aiInstallHint" style="margin:8px 0 0;display:none">AI Upscale chưa sẵn sàng. Chạy <b>install-ai-upscaler.bat</b> trong thư mục ứng dụng để cài engine và model.</p>
+        <p class="hint" id="aiModeWarning" style="margin:8px 0 0;display:none">AI xử lý độc lập từng frame, có thể gây nhấp nháy và lệch chi tiết ở ranh giới tile. Chế độ này chỉ nhận SDR 8-bit, không alpha; từ chối HDR/9-bit/10-bit và VFR có dấu hiệu rõ ràng để tránh tự làm sai màu hoặc lệch thời gian. Chi tiết AI tạo ra không phải dữ liệu gốc được khôi phục.</p>
+
+        <div class="progress-panel" id="progressPanel">
+          <div class="progress-head"><b id="jobTitle">Đang xử lý</b><span class="progress-value" id="progressValue">0%</span></div>
+          <div class="bar"><i id="progressBar"></i></div>
+          <div class="progress-foot"><span id="jobDetail">Đang chuẩn bị…</span><span id="jobElapsed">—</span></div>
+          <div class="actions"><button class="btn danger" id="cancel">Hủy tác vụ</button></div>
+        </div>
+        <div class="result" id="result"><strong>Chuyển mã hoàn tất</strong><p id="resultText"></p><div class="actions"><a class="btn primary" id="download" href="#">Tải video H.265</a><button class="btn secondary" id="openAfter">Mở thư mục</button></div></div>
+        <div class="error" id="errorBox"></div>
+        <div class="actions" id="logActions" style="display:none">
+          <button class="btn secondary" id="openLogs">Mở thư mục log chẩn đoán</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <div class="summary"><h2>Quy trình</h2><span class="pill">PC · LOCAL</span></div>
+          <div class="steps">
+            <div class="step"><div class="step-num">1</div><div><b>Đọc video nguồn</b><span>Không đổi độ phân giải; không chủ động thay đổi FPS.</span></div></div>
+            <div class="step"><div class="step-num">2</div><div><b>Mã hóa HEVC / H.265</b><span>libx265 xử lý video; âm thanh và phụ đề được stream-copy.</span></div></div>
+            <div class="step"><div class="step-num">3</div><div><b>AI Upscale (tùy chọn)</b><span>Real-ESRGAN xử lý từng khung hình; tiến độ được theo dõi và có thể hủy.</span></div></div>
+            <div class="step"><div class="step-num">4</div><div><b>Lưu MKV / H.265</b><span>Âm thanh, phụ đề, metadata và chapter được sao chép khi tương thích.</span></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Thiết lập chất lượng</h2>
+          <p class="hint">CRF là mức chất lượng cố định, không phải bitrate cố định.</p>
+          <div class="quality-note"><strong>Không thể cam kết “không mất chất lượng” với CRF thông thường.</strong> CRF 18 là điểm bắt đầu chất lượng cao, nhưng vẫn là nén mất dữ liệu. Chỉ Lossless mới giữ nguyên mẫu hình ảnh đã giải mã; khi đó dung lượng có thể không giảm.</div>
+        </div>
+        <div class="panel">
+          <h2>Giới hạn bản đầu</h2>
+          <p class="hint" style="margin-bottom:0">Một tác vụ tại một thời điểm · đầu ra MKV · AI chạy cục bộ qua Vulkan · VFR hiện bị từ chối để tránh lệch đồng bộ. Không cần desktop wrapper hoặc Electron.</p>
+        </div>
+      </aside>
+    </section>
+    <footer>© Copyright by The Superior Mind-Zone · HTML-first PC workspace · FFmpeg, x265 và Real-ESRGAN được chạy cục bộ; không tải video lên cloud.</footer>
+  </main>
+<!-- © Copyright by The Superior Mind-Zone. All original interface markup and scripts in this file belong to the TSMZ project. -->
+<script>
+// © Copyright by The Superior Mind-Zone — original TSMZ frontend logic.
+(() => {
+  const $ = id => document.getElementById(id);
+  const fileInput = $('file');
+  const drop = $('drop');
+  let selectedFile = null;
+  let currentJobId = null;
+  let pollTimer = null;
+  let xhr = null;
+  let busy = false;
+  window.engineReady = false;
+  window.aiUpscaleReady = false;
+  const aiMode = () => $('mode').value === 'ai-upscale';
+  function updateStartState() {
+    const ready = window.engineReady && (!aiMode() || window.aiUpscaleReady);
+    $('start').disabled = busy || !selectedFile || !ready;
+    $('start').textContent = aiMode() ? 'Bắt đầu AI Upscale + H.265' : 'Bắt đầu chuyển H.265';
+    $('scaleField').style.display = aiMode() ? '' : 'none';
+    $('modelField').style.display = aiMode() ? '' : 'none';
+    $('tileField').style.display = aiMode() ? '' : 'none';
+    $('aiInstallHint').style.display = aiMode() && !window.aiUpscaleReady ? 'block' : 'none';
+    $('aiModeWarning').style.display = aiMode() ? 'block' : 'none';
+    $('aiText').textContent = window.aiUpscaleReady ? ' · AI: engine đã cài (GPU chưa kiểm tra)' : ' · AI: chưa cài';
+  }
+
+  const formatBytes = n => {
+    if (!Number.isFinite(n)) return '—';
+    const units = ['B','KB','MB','GB','TB'];
+    let i = 0; while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return `${n.toFixed(i ? 2 : 0)} ${units[i]}`;
+  };
+  const formatTime = seconds => {
+    if (!Number.isFinite(seconds) || seconds < 0) return '—';
+    const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), s = Math.floor(seconds % 60);
+    return h ? `${h}g ${m}p ${s}s` : `${m}p ${s}s`;
+  };
+  const showError = message => {
+    $('errorBox').style.display = 'block';
+    $('errorBox').textContent = message;
+    $('logActions').style.display = 'flex';
+  };
+  const clearError = () => {
+    $('errorBox').style.display = 'none';
+    $('errorBox').textContent = '';
+    $('logActions').style.display = 'none';
+  };
+  const setBusy = value => {
+    busy = value;
+    $('mode').disabled = value;
+    $('scale').disabled = value;
+    $('model').disabled = value;
+    $('tile').disabled = value;
+    updateStartState();
+    $('cancel').disabled = !value;
+    $('file').disabled = value;
+    $('preset').disabled = value;
+    $('crf').disabled = value || $('lossless').checked;
+    $('lossless').disabled = value;
+  };
+  const setFile = file => {
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const allowed = ['mp4','mkv','mov','avi','webm','m4v','ts','mts','m2ts','wmv','flv','mpg','mpeg','3gp','vob','ogv'];
+    if (!allowed.includes(ext)) { showError('Định dạng chưa được hỗ trợ trong bản đầu: .' + ext); return; }
+    selectedFile = file;
+    $('fileName').textContent = file.name;
+    $('fileName').style.display = 'block';
+    $('fileMeta').style.display = 'grid';
+    $('fileSize').textContent = formatBytes(file.size);
+    $('fileType').textContent = ext.toUpperCase();
+    $('fileState').textContent = 'Đã chọn';
+    $('progressPanel').style.display = 'none';
+    $('result').style.display = 'none';
+    clearError();
+    updateStartState();
+  };
+
+  drop.addEventListener('click', () => { if (!busy) fileInput.click(); });
+  drop.addEventListener('keydown', e => { if (!busy && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fileInput.click(); } });
+  fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+  ['dragenter','dragover'].forEach(name => drop.addEventListener(name, e => { e.preventDefault(); if (!busy) drop.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(name => drop.addEventListener(name, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => { if (!busy && e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+
+  const crfLabel = value => value <= 16 ? `${value} · rất cao` : value <= 18 ? `${value} · cao` : value <= 20 ? `${value} · cân bằng` : `${value} · nén mạnh`;
+  $('crf').addEventListener('input', () => $('crfValue').textContent = crfLabel(Number($('crf').value)));
+  $('lossless').addEventListener('change', () => { $('crf').disabled = busy || $('lossless').checked; $('crfValue').textContent = $('lossless').checked ? 'LOSSLESS' : crfLabel(Number($('crf').value)); });
+
+  async function checkEngine() {
+    try {
+      const r = await fetch('/api/status', {cache:'no-store'});
+      const data = await r.json();
+      window.engineReady = Boolean(data.x265 && data.ffprobe);
+      window.aiUpscaleReady = Boolean(data.ai_upscale_available);
+      if (data.x265 && data.ffprobe) {
+        $('engineDot').className = 'dot good';
+        $('engineText').textContent = (data.version || 'FFmpeg') + ' · libx265 sẵn sàng';
+      } else {
+        $('engineDot').className = 'dot bad';
+        $('engineText').textContent = data.message || 'Không tìm thấy FFmpeg/libx265.';
+      }
+      $('aiText').textContent = window.aiUpscaleReady ? ' · AI: engine đã cài (GPU chưa kiểm tra)' : ' · AI: chưa cài';
+      $('aiInstallHint').style.display = aiMode() && !window.aiUpscaleReady ? 'block' : 'none';
+    } catch (e) {
+      window.engineReady = false;
+      window.aiUpscaleReady = false;
+      $('engineDot').className = 'dot bad';
+      $('engineText').textContent = 'Không kết nối được máy chủ cục bộ. Hãy chạy start-windows.bat.';
+      $('aiText').textContent = ' · AI: chưa kiểm tra';
+    }
+    updateStartState();
+  }
+
+  function startUpload() {
+    if (!selectedFile || busy || !window.engineReady || (aiMode() && !window.aiUpscaleReady)) {
+      if (aiMode() && !window.aiUpscaleReady) showError('AI Upscale chưa được cài đặt. Chạy install-ai-upscaler.bat rồi khởi động lại ứng dụng.');
+      return;
+    }
+    clearError(); $('result').style.display = 'none'; $('progressPanel').style.display = 'block';
+    $('jobTitle').textContent = aiMode() ? 'Đang tải video cho AI Upscale' : 'Đang tải video vào máy chủ cục bộ';
+    $('jobDetail').textContent = '0% · Chưa bắt đầu mã hóa'; $('progressValue').textContent = '0%'; $('progressBar').style.width = '0%';
+    setBusy(true);
+    const params = new URLSearchParams({
+      filename: selectedFile.name,
+      crf: $('crf').value,
+      preset: $('preset').value,
+      lossless: $('lossless').checked ? '1' : '0',
+      mode: $('mode').value,
+      scale: $('scale').value,
+      model: $('model').value,
+      tile: $('tile').value
+    });
+    xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/convert?' + params.toString());
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const p = e.loaded / e.total * 100;
+        $('progressValue').textContent = `${Math.round(p)}%`;
+        $('progressBar').style.width = `${p}%`;
+        $('jobDetail').textContent = `Đã nhận ${formatBytes(e.loaded)} / ${formatBytes(e.total)}`;
+      }
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.job_id) {
+        currentJobId = data.job_id;
+        $('jobTitle').textContent = aiMode() ? 'Đang AI Upscale + H.265' : 'Đang chuyển mã H.265';
+        $('jobDetail').textContent = 'Đã tải video · Đang chuẩn bị…';
+        pollJob();
+      } else {
+        setBusy(false);
+        showError(data.error || `Không thể gửi video (HTTP ${xhr.status}).`);
+      }
+      xhr = null;
+    };
+    xhr.onerror = () => { xhr = null; setBusy(false); showError('Kết nối bị gián đoạn khi tải video. Hãy kiểm tra lại và thử lần nữa.'); };
+    xhr.onabort = () => { xhr = null; setBusy(false); $('jobTitle').textContent = 'Đã hủy tải lên'; };
+    xhr.send(selectedFile);
+  }
+
+  async function pollJob() {
+    if (!currentJobId) return;
+    try {
+      const r = await fetch('/api/jobs/' + currentJobId, {cache:'no-store'});
+      const job = await r.json();
+      if (!r.ok) throw new Error(job.error || 'Không đọc được trạng thái tác vụ.');
+      const p = job.progress == null ? null : Math.max(0, Math.min(100, job.progress));
+      if (p !== null) { $('progressValue').textContent = `${Math.round(p)}%`; $('progressBar').style.width = `${p}%`; }
+      if (job.status === 'queued') { $('jobTitle').textContent = 'Đang chờ bộ mã hóa'; $('jobDetail').textContent = 'Đã tải video · Đang chuẩn bị…'; }
+      else if (job.status === 'running') {
+        $('jobTitle').textContent = job.settings?.mode === 'ai-upscale' ? 'Đang AI Upscale + H.265' : 'Đang chuyển mã H.265';
+        if (job.settings?.mode === 'ai-upscale') {
+          $('jobDetail').textContent = (job.message || 'AI Upscale đang xử lý…') + ' · ' + formatTime(job.elapsed || 0);
+        } else {
+          const time = job.duration ? formatTime(job.encoded_seconds || 0) + ' / ' + formatTime(job.duration) : 'Đang xử lý';
+          $('jobDetail').textContent = time + ' · preset ' + (job.settings?.preset || '');
+        }
+      } else if (job.status === 'completed') {
+        clearInterval(pollTimer); pollTimer = null; setBusy(false);
+        $('jobTitle').textContent = 'Hoàn tất'; $('progressValue').textContent = '100%'; $('progressBar').style.width = '100%';
+        const saved = Number(job.saved_percent);
+        const savedText = saved >= 0 ? `Giảm ${saved.toFixed(1)}% dung lượng` : `Tăng ${Math.abs(saved).toFixed(1)}% dung lượng`;
+        $('resultText').textContent = `${job.output_name} · ${formatBytes(job.input_size)} → ${formatBytes(job.output_size)} · ${savedText} · ${formatTime(job.elapsed)}.`;
+        $('download').href = job.download_url; $('result').style.display = 'block'; $('cancel').disabled = true;
+        $('jobDetail').textContent = `Đã lưu vào ${'output/' + job.output_name}`;
+        return;
+      } else if (job.status === 'failed' || job.status === 'cancelled') {
+        clearInterval(pollTimer); pollTimer = null; setBusy(false);
+        $('jobTitle').textContent = job.status === 'cancelled' ? 'Đã hủy' : 'Chuyển mã thất bại';
+        if (job.error) {
+          const detail = job.log_files?.length
+            ? job.error + '\n\nLog được giữ lại: ' + job.log_files.join(', ')
+            : job.error;
+          showError(detail);
+        }
+        return;
+      }
+      $('jobElapsed').textContent = job.elapsed ? `Đã chạy ${formatTime(job.elapsed)}` : 'Đang xử lý…';
+    } catch (e) {
+      showError(e.message || String(e));
+    }
+    pollTimer = setTimeout(pollJob, 900);
+  }
+
+  $('mode').addEventListener('change', updateStartState);
+  $('start').addEventListener('click', startUpload);
+  $('cancel').addEventListener('click', async () => {
+    if (xhr) { xhr.abort(); return; }
+    if (!currentJobId) return;
+    $('cancel').disabled = true;
+    try { await fetch('/api/cancel/' + currentJobId, {method:'POST'}); } catch (_) {}
+  });
+  const openFolder = async () => { try { const r = await fetch('/api/open-output'); const d = await r.json(); if (!r.ok) showError(d.error || 'Không mở được thư mục.'); } catch (e) { showError(e.message || String(e)); } };
+  const openLogFolder = async () => { try { const r = await fetch('/api/open-logs'); const d = await r.json(); if (!r.ok) showError(d.error || 'Không mở được thư mục log.'); } catch (e) { showError(e.message || String(e)); } };
+  $('openFolder').addEventListener('click', openFolder);
+  $('openAfter').addEventListener('click', openFolder);
+  $('openLogs').addEventListener('click', openLogFolder);
+  checkEngine();
+})();
+</script>
+</body>
+</html>
