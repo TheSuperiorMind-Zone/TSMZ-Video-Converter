@@ -193,3 +193,14 @@ CI trên Ubuntu và Windows đã chạy thành công cho unit/integration tests,
 ### Bản quyền
 
 © Copyright by The Superior Mind-Zone áp dụng cho mã nguồn, giao diện, script và tài liệu gốc của TSMZ. FFmpeg, libx265, Real-ESRGAN, Python và các thành phần bên thứ ba vẫn thuộc quyền và điều khoản riêng của chủ sở hữu tương ứng. Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+
+## Mobile HTML interface
+
+The repository also includes a responsive Android-oriented HTML interface, separate from the Windows PC entry point:
+
+- **[Open the Mobile HTML source](mobile/index.html)**
+- **[Mobile package notes](mobile/README.md)**
+
+The Mobile folder contains the interface only. It is not an APK or a standalone encoder. It does not ask Android users to run Windows batch files or claim that WorkManager, MKV output, or HEVC post-validation is universally available. Video processing still requires a compatible existing processing host (the PC API endpoints or an Android host implementing the `TSMZ` bridge). The Mobile HTML does not bundle an encoder, AI models, or a new backend.
+
