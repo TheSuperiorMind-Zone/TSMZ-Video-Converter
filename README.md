@@ -197,6 +197,8 @@ CI trên Ubuntu và Windows đã chạy thành công cho unit/integration tests,
 
 ## Mobile HTML interface
 
+[Download full public source ZIP](https://github.com/TheSuperiorMind-Zone/TSMZ-Video-Converter/archive/refs/heads/main.zip) (includes the PC project and the Mobile HTML port).
+
 The repository also includes a responsive Android-oriented HTML interface, separate from the Windows PC entry point:
 
 - **[Open the Mobile HTML source](mobile/index.html)**
